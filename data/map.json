@@ -1,0 +1,10 @@
+{
+  "name": "ひろっぱ",
+  "width": 200,
+  "height": 200,
+  "tileSize": 48,
+  "spawn": { "x": 100, "y": 100 },
+  "ground": "grass",
+  "objects": [],
+  "landmarks": []
+}

@@ -1,0 +1,223 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #8ecff0;
+  color: #1d3b16;
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  position: fixed;
+  inset: 0;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  background:
+    radial-gradient(circle at 50% 0%, #c8ecff 0%, #8ecff0 55%, #6eb8e0 100%);
+}
+
+#hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px 6px;
+  min-height: 72px;
+  flex: 0 0 auto;
+}
+
+.hud-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hud-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1a5a18;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+  line-height: 1.15;
+}
+
+.hud-coords {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  font-weight: 800;
+  font-size: 20px;
+  color: #16340f;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-label {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: #2d6a24;
+}
+
+.hud-map-wrap {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #6fbe45;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.15), inset 0 0 0 2px rgba(255,255,255,0.55);
+}
+
+#minimap {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#game {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  touch-action: none;
+}
+
+#dpad {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 12px 8px;
+  gap: 4px;
+}
+
+.pad-mid {
+  display: flex;
+  gap: 76px;
+}
+
+.pad {
+  width: 76px;
+  height: 76px;
+  border: none;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1d3b16;
+  font-size: 30px;
+  line-height: 1;
+  box-shadow: 0 4px 0 rgba(20, 70, 20, 0.25);
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+}
+
+.pad:active, .pad.held {
+  background: #ffe566;
+  color: #2a1a00;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(20, 70, 20, 0.25);
+}
+
+/* よこむき：そうさボタン左、マップまんなか、HUD右 */
+html.landscape #app,
+#app.landscape {
+  display: grid;
+  grid-template-columns: minmax(184px, 210px) minmax(0, 1fr) minmax(128px, 160px);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "dpad stage hud";
+}
+
+html.landscape #hud,
+#app.landscape #hud {
+  grid-area: hud;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 10px 8px 8px;
+  min-height: 0;
+  height: 100%;
+  min-width: 0;
+}
+
+html.landscape .hud-main,
+#app.landscape .hud-main {
+  flex: 0 0 auto;
+}
+
+html.landscape .hud-title,
+#app.landscape .hud-title {
+  font-size: 18px;
+}
+
+html.landscape .hud-coords,
+#app.landscape .hud-coords {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 18px;
+  margin-top: 8px;
+}
+
+html.landscape .hud-map-wrap,
+#app.landscape .hud-map-wrap {
+  width: 108px;
+  height: 108px;
+  align-self: center;
+}
+
+html.landscape #stage,
+#app.landscape #stage {
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+html.landscape #dpad,
+#app.landscape #dpad {
+  grid-area: dpad;
+  justify-content: center;
+  padding: 4px 8px;
+  height: 100%;
+}
+
+html.landscape .pad-mid,
+#app.landscape .pad-mid { gap: 32px; }
+
+html.landscape .pad,
+#app.landscape .pad {
+  width: 72px;
+  height: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad:active, .pad.held { transform: none; }
+}
