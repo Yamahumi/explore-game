@@ -1,12 +1,12 @@
 /**
  * エントリ。レイアウト・ゲームループ・サービスワーカー登録。
  */
-import { VERSION, ASSET_Q, PLAYER_RADIUS } from "./config.js?v=1";
-import { loadMap, drawMap, clampPosition } from "./map.js?v=1";
-import { createPlayer, updatePlayer, drawPlayer } from "./player.js?v=1";
-import { createInput } from "./input.js?v=1";
-import { createCamera, resizeCamera, updateCamera, worldToScreen } from "./camera.js?v=1";
-import { createHud } from "./hud.js?v=1";
+import { VERSION, ASSET_Q, PLAYER_RADIUS } from "./config.js?v=2";
+import { loadMap, drawMap, clampPosition, toDisplayY, toWorldY, toDisplayPos, getDrawnLabels } from "./map.js?v=2";
+import { createPlayer, updatePlayer, drawPlayer } from "./player.js?v=2";
+import { createInput } from "./input.js?v=2";
+import { createCamera, resizeCamera, updateCamera, worldToScreen } from "./camera.js?v=2";
+import { createHud } from "./hud.js?v=2";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -15,6 +15,14 @@ const app = document.getElementById("app");
 
 let map, player, camera, input, hud;
 let running = false;
+
+function refreshView() {
+  if (player && camera && map) {
+    updateCamera(camera, player, map);
+    draw();
+    if (hud) hud.update(player, camera, map);
+  }
+}
 
 function applyLandscapeClass() {
   const landscape = window.innerWidth > window.innerHeight;
@@ -92,26 +100,63 @@ function installDebug() {
   window.__explore = {
     version: VERSION,
     getState() {
+      const hud = player && map ? toDisplayPos(map, player.x, player.y) : null;
       return {
         version: VERSION,
-        player: player ? { x: player.x, y: player.y, facing: player.facing, moving: player.moving } : null,
+        player: player ? { x: player.x, y: player.y, facing: player.facing, moving: player.moving, hudX: hud.x, hudY: hud.y } : null,
         camera: camera ? { x: camera.x, y: camera.y, viewW: camera.viewW, viewH: camera.viewH, tilePx: camera.tilePx } : null,
-        map: map ? { width: map.width, height: map.height, name: map.name, spawn: map.spawn, objectCount: map.objects.length } : null,
+        map: map ? { width: map.width, height: map.height, name: map.name, spawn: map.spawn, spawnHud: map.spawnHud, objectCount: map.objects.length } : null,
+        objects: map ? map.objects.map((o) => ({
+          id: o.id,
+          name: o.name,
+          type: o.type,
+          hudX: o.x,
+          hudY: o.y,
+          anchor: o.anchor,
+          w: o.w,
+          h: o.h,
+          worldX: o.worldX,
+          worldY: o.worldY,
+          cx: o.cx,
+          cy: o.cy,
+          solid: o.solid,
+          roof: o.roof
+        })) : [],
         bounds: map ? {
           minX: PLAYER_RADIUS,
           maxX: map.width - PLAYER_RADIUS,
           minY: PLAYER_RADIUS,
-          maxY: map.height - PLAYER_RADIUS
+          maxY: map.height - PLAYER_RADIUS,
+          hudMinY: toDisplayY(map, map.height - PLAYER_RADIUS),
+          hudMaxY: toDisplayY(map, PLAYER_RADIUS)
         } : null,
         dir: input ? input.dir() : null
       };
     },
-    setPos(x, y) {
+    setPos(x, y, clip = true) {
       if (!player || !map) return null;
-      const c = clampPosition(map, Number(x), Number(y), PLAYER_RADIUS);
-      player.x = c.x;
-      player.y = c.y;
-      return { x: player.x, y: player.y };
+      let nx = Number(x);
+      let ny = Number(y);
+      if (clip) {
+        const c = clampPosition(map, nx, ny, PLAYER_RADIUS);
+        nx = c.x;
+        ny = c.y;
+      }
+      player.x = nx;
+      player.y = ny;
+      refreshView();
+      return { x: player.x, y: player.y, hudX: player.x, hudY: toDisplayY(map, player.y) };
+    },
+    setPosHud(hudX, hudY, clip = true) {
+      if (!player || !map) return null;
+      return window.__explore.setPos(Number(hudX), toWorldY(map, Number(hudY)), clip);
+    },
+    getLabels() {
+      return getDrawnLabels();
+    },
+    screenOf(worldX, worldY) {
+      if (!camera) return null;
+      return { x: (worldX - camera.x) * camera.tilePx, y: (worldY - camera.y) * camera.tilePx };
     },
     setDir(dir) {
       if (!input) return;

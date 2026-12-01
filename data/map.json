@@ -3,8 +3,33 @@
   "width": 200,
   "height": 200,
   "tileSize": 48,
-  "spawn": { "x": 100, "y": 100 },
+  "spawn": { "x": 100, "y": 97.5 },
   "ground": "grass",
-  "objects": [],
+  "objects": [
+    {
+      "id": "okuda-house",
+      "type": "house",
+      "name": "奥田家",
+      "x": 100,
+      "y": 100,
+      "anchor": "center",
+      "w": 4,
+      "h": 3,
+      "solid": true,
+      "roof": "red"
+    },
+    {
+      "id": "naito-house",
+      "type": "house",
+      "name": "内藤家",
+      "x": 105,
+      "y": 95,
+      "anchor": "center",
+      "w": 4,
+      "h": 3,
+      "solid": true,
+      "roof": "blue"
+    }
+  ],
   "landmarks": []
 }

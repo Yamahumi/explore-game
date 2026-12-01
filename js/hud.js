@@ -1,6 +1,9 @@
 /**
  * ばしょ（座標）と、世界全体を見渡すミニマップ。
+ * 表示の Y は上にいくと増える（下端が 0）。内部座標やミニマップの向きはそのまま。
  */
+import { toDisplayY, objectRect, roofStyle } from "./map.js?v=2";
+
 export function createHud() {
   const xEl = document.getElementById("coord-x");
   const yEl = document.getElementById("coord-y");
@@ -9,7 +12,7 @@ export function createHud() {
 
   function update(player, camera, map) {
     if (xEl) xEl.textContent = "X " + player.x.toFixed(1);
-    if (yEl) yEl.textContent = "Y " + player.y.toFixed(1);
+    if (yEl) yEl.textContent = "Y " + toDisplayY(map, player.y).toFixed(1);
     if (ctx && canvas) drawMinimap(ctx, canvas, player, camera, map);
   }
 
@@ -31,7 +34,6 @@ function drawMinimap(ctx, canvas, player, camera, map) {
   ctx.fillStyle = "#6fbe45";
   ctx.fillRect(pad, pad, iw, ih);
 
-  // ごく薄いマス目（大きさの感覚用）
   ctx.strokeStyle = "rgba(255,255,255,0.18)";
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -45,7 +47,6 @@ function drawMinimap(ctx, canvas, player, camera, map) {
   }
   ctx.stroke();
 
-  // カメラの見える範囲
   const vx = pad + camera.x * sx;
   const vy = pad + camera.y * sy;
   const vw = camera.viewW * sx;
@@ -56,9 +57,25 @@ function drawMinimap(ctx, canvas, player, camera, map) {
   ctx.lineWidth = 1.5;
   ctx.strokeRect(vx + 0.5, vy + 0.5, vw, vh);
 
-  // 今後: objects / landmarks の点をここに足す
+  for (const obj of map.objects) {
+    if (!obj) continue;
+    const r = objectRect(obj);
+    const pal = roofStyle(obj);
+    const bx = pad + r.x * sx;
+    const by = pad + r.y * sy;
+    const bw = Math.max(6, r.w * sx);
+    const bh = Math.max(5, r.h * sy);
+    ctx.fillStyle = pal.wall || "#f0e6d0";
+    ctx.fillRect(bx, by + bh * 0.35, bw, bh * 0.65);
+    ctx.fillStyle = pal.minimap || pal.main;
+    ctx.beginPath();
+    ctx.moveTo(bx - 1, by + bh * 0.45);
+    ctx.lineTo(bx + bw / 2, by);
+    ctx.lineTo(bx + bw + 1, by + bh * 0.45);
+    ctx.closePath();
+    ctx.fill();
+  }
 
-  // プレイヤー
   const px = pad + player.x * sx;
   const py = pad + player.y * sy;
   ctx.fillStyle = "#fff6a8";

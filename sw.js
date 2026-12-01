@@ -1,21 +1,21 @@
-const CACHE = "explore-v1";
+const CACHE = "explore-v2";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=1",
-  "./js/config.js?v=1",
-  "./js/map.js?v=1",
-  "./js/player.js?v=1",
-  "./js/input.js?v=1",
-  "./js/camera.js?v=1",
-  "./js/hud.js?v=1",
-  "./js/main.js?v=1",
-  "./data/map.json?v=1",
-  "./manifest.json?v=1",
-  "./icon.png?v=1",
-  "./icon-192.png?v=1",
-  "./icon-512.png?v=1",
-  "./apple-touch-icon.png?v=1"
+  "./style.css?v=2",
+  "./js/config.js?v=2",
+  "./js/map.js?v=2",
+  "./js/player.js?v=2",
+  "./js/input.js?v=2",
+  "./js/camera.js?v=2",
+  "./js/hud.js?v=2",
+  "./js/main.js?v=2",
+  "./data/map.json?v=2",
+  "./manifest.json?v=2",
+  "./icon.png?v=2",
+  "./icon-192.png?v=2",
+  "./icon-512.png?v=2",
+  "./apple-touch-icon.png?v=2"
 ];
 
 function isNetworkFirst(req) {

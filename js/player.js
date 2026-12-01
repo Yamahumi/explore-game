@@ -1,8 +1,8 @@
 /**
  * プレイヤーの状態・移動・描画（キャンバスで描くかわいいキャラ）。
  */
-import { PLAYER_SPEED, PLAYER_RADIUS } from "./config.js?v=1";
-import { clampPosition } from "./map.js?v=1";
+import { PLAYER_SPEED, PLAYER_RADIUS } from "./config.js?v=2";
+import { clampPosition } from "./map.js?v=2";
 
 const SKIN = "#f3c39a";
 const SKIN_SHADOW = "#e0a878";
@@ -41,7 +41,7 @@ export function updatePlayer(player, dir, dt, map) {
   if (vx || vy) {
     const nx = player.x + vx * PLAYER_SPEED * dt;
     const ny = player.y + vy * PLAYER_SPEED * dt;
-    const c = clampPosition(map, nx, ny, PLAYER_RADIUS);
+    const c = clampPosition(map, nx, ny, PLAYER_RADIUS, player.x, player.y);
     player.x = c.x;
     player.y = c.y;
   }

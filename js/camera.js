@@ -1,7 +1,7 @@
 /**
  * キャラクターを追うカメラ。ワールド座標（マス）と画面ピクセルの変換。
  */
-import { TARGET_TILE_PX } from "./config.js?v=1";
+import { TARGET_TILE_PX } from "./config.js?v=2";
 
 export function createCamera() {
   return {
