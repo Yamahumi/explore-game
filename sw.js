@@ -1,21 +1,21 @@
-const CACHE = "explore-v2";
+const CACHE = "explore-v3";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=2",
-  "./js/config.js?v=2",
-  "./js/map.js?v=2",
-  "./js/player.js?v=2",
-  "./js/input.js?v=2",
-  "./js/camera.js?v=2",
-  "./js/hud.js?v=2",
-  "./js/main.js?v=2",
-  "./data/map.json?v=2",
-  "./manifest.json?v=2",
-  "./icon.png?v=2",
-  "./icon-192.png?v=2",
-  "./icon-512.png?v=2",
-  "./apple-touch-icon.png?v=2"
+  "./style.css?v=3",
+  "./js/config.js?v=3",
+  "./js/map.js?v=3",
+  "./js/player.js?v=3",
+  "./js/input.js?v=3",
+  "./js/camera.js?v=3",
+  "./js/hud.js?v=3",
+  "./js/main.js?v=3",
+  "./data/map.json?v=3",
+  "./manifest.json?v=3",
+  "./icon.png?v=3",
+  "./icon-192.png?v=3",
+  "./icon-512.png?v=3",
+  "./apple-touch-icon.png?v=3"
 ];
 
 function isNetworkFirst(req) {
@@ -30,9 +30,17 @@ function isNetworkFirst(req) {
   }
 }
 
+function fetchFresh(req) {
+  const request = (req instanceof Request) ? req : new Request(req);
+  return fetch(request, { cache: "no-store" });
+}
+
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch((err) => {
+    caches.open(CACHE).then((c) => {
+      const reqs = ASSETS.map((u) => new Request(u, { cache: "reload" }));
+      return c.addAll(reqs);
+    }).then(() => self.skipWaiting()).catch((err) => {
       console.error("sw install failed", String(err));
       throw err;
     })
@@ -60,7 +68,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   if (isNetworkFirst(req)) {
     e.respondWith(
-      fetch(req).then((res) => {
+      fetchFresh(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
@@ -71,7 +79,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+    caches.match(req).then((hit) => hit || fetchFresh(req).then((res) => {
       if (res && res.ok) {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy));

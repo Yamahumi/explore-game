@@ -5,7 +5,7 @@
  * オブジェクトの x,y は標準で中心（anchor: "center"）。
  * 内部の歩行・カメラはワールド座標（Y は下向き）を使う。
  */
-import { ASSET_Q } from "./config.js?v=2";
+import { ASSET_Q } from "./config.js?v=3";
 
 const DEFAULT_MAP = {
   name: "ひろっぱ",
@@ -16,7 +16,9 @@ const DEFAULT_MAP = {
   ground: "grass",
   objects: [
     { id: "okuda-house", type: "house", name: "奥田家", x: 100, y: 100, anchor: "center", w: 4, h: 3, solid: true, roof: "red" },
-    { id: "naito-house", type: "house", name: "内藤家", x: 105, y: 95, anchor: "center", w: 4, h: 3, solid: true, roof: "blue" }
+    { id: "naito-house", type: "house", name: "内藤家", x: 105, y: 95, anchor: "center", w: 4, h: 3, solid: true, roof: "blue" },
+    { id: "mie-denshi", type: "office", name: "三重電子(株)", x: 115, y: 95, anchor: "center", w: 5, h: 3, solid: true },
+    { id: "shrine", type: "shrine", name: "神社", x: 125, y: 100, anchor: "center", w: 5, h: 4, solid: true, solidFront: 1.4 }
   ],
   landmarks: []
 };
@@ -156,6 +158,7 @@ function normalizeObject(obj, map) {
     w,
     h,
     solid: !!obj.solid,
+    solidFront: Math.max(0, Number(obj.solidFront) || 0),
     roof: obj.roof || "red",
     worldX,
     worldY,
@@ -164,11 +167,20 @@ function normalizeObject(obj, map) {
   };
 }
 
+/** 衝突に使う矩形。solidFront は手前（南・ワールドYが大きい側）の通行可能な幅。 */
+export function solidRect(obj) {
+  const r = objectRect(obj);
+  const front = obj && obj.solid ? (Number(obj.solidFront) || 0) : 0;
+  if (front <= 0) return r;
+  return { x: r.x, y: r.y, w: r.w, h: Math.max(0.1, r.h - front) };
+}
+
+
 export function isWalkable(map, x, y) {
   if (x < 0 || y < 0 || x >= map.width || y >= map.height) return false;
   for (const obj of map.objects) {
     if (!obj || !obj.solid) continue;
-    const r = objectRect(obj);
+    const r = solidRect(obj);
     if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return false;
   }
   return true;
@@ -204,7 +216,7 @@ export function clampPosition(map, x, y, radius, fromX, fromY) {
 function snapAxis(map, keep, from, to, axis) {
   for (const obj of map.objects) {
     if (!obj || !obj.solid) continue;
-    const box = objectRect(obj);
+    const box = solidRect(obj);
     if (axis === "y") {
       if (keep < box.x || keep >= box.x + box.w) continue;
       if (to < from && to < box.y + box.h && from >= box.y + box.h) return box.y + box.h;
@@ -293,12 +305,25 @@ function drawObjects(ctx, map, cam) {
   const list = map.objects.slice().sort((a, b) => a.worldY + a.h - (b.worldY + b.h));
   for (const obj of list) {
     if (!obj) continue;
-    if (obj.type === "house" || obj.type === "building") drawHouse(ctx, obj, cam);
+    if (obj.type === "office") drawOffice(ctx, obj, cam);
+    else if (obj.type === "shrine") drawShrine(ctx, obj, cam);
+    else if (obj.type === "house" || obj.type === "building") drawHouse(ctx, obj, cam);
   }
 }
 
 export function roofStyle(obj) {
   return ROOF_STYLES[obj && obj.roof] || ROOF_STYLES.red;
+}
+
+/** ミニマップ用の色。家以外の建物も含む。 */
+export function markerStyle(obj) {
+  if (obj && obj.type === "office") {
+    return { wall: "#9aafc0", minimap: "#4d6f8c", main: "#4d6f8c" };
+  }
+  if (obj && obj.type === "shrine") {
+    return { wall: "#f3e4c4", minimap: "#c43c2c", main: "#c43c2c" };
+  }
+  return roofStyle(obj);
 }
 
 function drawHouse(ctx, obj, cam) {
@@ -388,6 +413,204 @@ function drawHouse(ctx, obj, cam) {
 
   // 名前ラベル（屋根の上）
   if (obj.name) drawNameLabel(ctx, obj.name, peakX, peakY - t * 0.06, t);
+}
+
+
+function drawOffice(ctx, obj, cam) {
+  const t = cam.tilePx;
+  const r = objectRect(obj);
+  const sx = (r.x - cam.x) * t;
+  const sy = (r.y - cam.y) * t;
+  const w = r.w * t;
+  const h = r.h * t;
+  if (sx + w < -t * 2 || sy + h < -t * 2 || sx > cam.cssW + t * 2 || sy > cam.cssH + t * 2) return;
+
+  const wall = "#7e96ad";
+  const wallDark = "#5f788f";
+  const wallLight = "#98b0c4";
+  const roof = "#3f5568";
+  const frame = "#2f4252";
+  const glass = "#cfe6f6";
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+  ctx.beginPath();
+  ctx.ellipse(sx + w / 2, sy + h - t * 0.02, w * 0.46, t * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 屋根（フラット）
+  roundedFill(ctx, sx - t * 0.06, sy + t * 0.04, w + t * 0.12, t * 0.28, t * 0.04, roof);
+  ctx.fillStyle = "#51687a";
+  ctx.fillRect(sx - t * 0.02, sy + t * 0.22, w + t * 0.04, t * 0.08);
+
+  // 壁
+  roundedFill(ctx, sx + t * 0.06, sy + t * 0.28, w - t * 0.12, h - t * 0.32, t * 0.06, wall);
+  ctx.fillStyle = wallDark;
+  ctx.fillRect(sx + t * 0.06, sy + h - t * 0.18, w - t * 0.12, t * 0.08);
+
+  // 窓 3列×2段
+  const cols = 3;
+  const rows = 2;
+  const winW = t * 0.7;
+  const winH = t * 0.48;
+  const gapX = (w - t * 0.28 - cols * winW) / (cols + 1);
+  const top0 = sy + t * 0.42;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const wx = sx + t * 0.14 + gapX + col * (winW + gapX);
+      const wy = top0 + row * (winH + t * 0.16);
+      ctx.fillStyle = frame;
+      ctx.fillRect(wx - 2, wy - 2, winW + 4, winH + 4);
+      ctx.fillStyle = glass;
+      ctx.fillRect(wx, wy, winW, winH);
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.fillRect(wx, wy, winW * 0.45, winH * 0.4);
+      ctx.strokeStyle = frame;
+      ctx.lineWidth = Math.max(1, t * 0.04);
+      ctx.beginPath();
+      ctx.moveTo(wx + winW / 2, wy);
+      ctx.lineTo(wx + winW / 2, wy + winH);
+      ctx.stroke();
+    }
+  }
+
+  // 玄関
+  const doorW = t * 0.7;
+  const doorH = t * 0.7;
+  const doorX = sx + w / 2 - doorW / 2;
+  const doorY = sy + h - doorH - t * 0.04;
+  roundedFill(ctx, doorX, doorY, doorW, doorH, t * 0.05, "#3d4e5c");
+  ctx.fillStyle = "#2a3844";
+  ctx.fillRect(doorX + t * 0.08, doorY + t * 0.1, doorW - t * 0.16, doorH - t * 0.16);
+  ctx.fillStyle = "#d7c36a";
+  ctx.beginPath();
+  ctx.arc(doorX + doorW - t * 0.16, doorY + doorH * 0.55, t * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 看板
+  const signW = t * 2.2;
+  const signH = t * 0.42;
+  const signX = sx + w / 2 - signW / 2;
+  const signY = sy + t * 0.32;
+  roundedFill(ctx, signX, signY, signW, signH, t * 0.06, "#2b4a6a");
+  ctx.font = `800 ${Math.max(10, Math.round(t * 0.26))}px "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif`;
+  ctx.fillStyle = "#f4f8fc";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("三重電子", sx + w / 2, signY + signH / 2);
+
+  if (obj.name) drawNameLabel(ctx, obj.name, sx + w / 2, sy - t * 0.04, t);
+}
+
+function drawShrine(ctx, obj, cam) {
+  const t = cam.tilePx;
+  const r = objectRect(obj);
+  const sx = (r.x - cam.x) * t;
+  const sy = (r.y - cam.y) * t;
+  const w = r.w * t;
+  const h = r.h * t;
+  if (sx + w < -t * 2 || sy + h < -t * 2 || sx > cam.cssW + t * 2 || sy > cam.cssH + t * 2) return;
+
+  const verm = "#d44533";
+  const vermDark = "#a32f22";
+  const vermLight = "#e86a55";
+  const wood = "#5a3a22";
+  const plaster = "#f7f1e3";
+  const roof = "#4a3322";
+  const roofLight = "#6a4a30";
+  const gravel = "#d8d0be";
+
+  // 敷石
+  ctx.fillStyle = gravel;
+  ctx.fillRect(sx + t * 0.15, sy + t * 0.2, w - t * 0.3, h - t * 0.15);
+  ctx.fillStyle = "rgba(90, 80, 60, 0.12)";
+  for (let i = 0; i < 8; i++) {
+    ctx.fillRect(sx + t * 0.2 + (i % 4) * t * 1.1, sy + t * 0.35 + Math.floor(i / 4) * t * 1.4, t * 0.7, t * 0.5);
+  }
+
+  // 参道
+  ctx.fillStyle = "#cfc4aa";
+  ctx.fillRect(sx + w / 2 - t * 0.35, sy + h * 0.42, t * 0.7, h * 0.55);
+
+  // 社殿（奥・上側）
+  const hallW = w - t * 0.5;
+  const hallH = h * 0.48;
+  const hallX = sx + (w - hallW) / 2;
+  const hallY = sy + t * 0.08;
+  ctx.fillStyle = "rgba(0,0,0,0.14)";
+  ctx.fillRect(hallX + t * 0.08, hallY + hallH - t * 0.04, hallW - t * 0.16, t * 0.14);
+  roundedFill(ctx, hallX + t * 0.12, hallY + hallH * 0.38, hallW - t * 0.24, hallH * 0.62, t * 0.05, plaster);
+  ctx.fillStyle = wood;
+  ctx.fillRect(hallX + w * 0.5 - hallW / 2 + t * 0.12 - t * 0.12, hallY + hallH * 0.38, t * 0.08, hallH * 0.62);
+  ctx.fillRect(hallX + hallW - t * 0.2, hallY + hallH * 0.38, t * 0.08, hallH * 0.62);
+  // 扉
+  ctx.fillStyle = wood;
+  const dw = t * 0.7;
+  ctx.fillRect(sx + w / 2 - dw / 2, hallY + hallH * 0.5, dw, hallH * 0.5 - t * 0.02);
+  ctx.strokeStyle = "#3a2414";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(sx + w / 2 - dw / 2, hallY + hallH * 0.5, dw, hallH * 0.5 - t * 0.02);
+  // 屋根
+  const peakX = sx + w / 2;
+  const peakY = hallY - t * 0.08;
+  const eaveY = hallY + hallH * 0.42;
+  ctx.beginPath();
+  ctx.moveTo(hallX - t * 0.15, eaveY);
+  ctx.lineTo(peakX, peakY);
+  ctx.lineTo(hallX + hallW + t * 0.15, eaveY);
+  ctx.closePath();
+  ctx.fillStyle = roof;
+  ctx.fill();
+  ctx.fillStyle = roofLight;
+  ctx.beginPath();
+  ctx.moveTo(peakX, peakY);
+  ctx.lineTo(hallX + hallW + t * 0.15, eaveY);
+  ctx.lineTo(hallX + hallW, eaveY);
+  ctx.closePath();
+  ctx.fill();
+  // 千木
+  ctx.strokeStyle = roof;
+  ctx.lineWidth = Math.max(2, t * 0.07);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(peakX - t * 0.22, peakY - t * 0.02);
+  ctx.lineTo(peakX + t * 0.08, peakY - t * 0.28);
+  ctx.moveTo(peakX + t * 0.22, peakY - t * 0.02);
+  ctx.lineTo(peakX - t * 0.08, peakY - t * 0.28);
+  ctx.stroke();
+
+  // 灯籠（左右）
+  for (const side of [-1, 1]) {
+    const lx = sx + w / 2 + side * t * 1.55;
+    const ly = sy + h * 0.62;
+    ctx.fillStyle = "#8a8678";
+    ctx.fillRect(lx - t * 0.1, ly, t * 0.2, t * 0.35);
+    ctx.fillRect(lx - t * 0.16, ly - t * 0.18, t * 0.32, t * 0.22);
+    ctx.fillStyle = "#f6d27a";
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(lx - t * 0.1, ly - t * 0.14, t * 0.2, t * 0.14);
+    ctx.globalAlpha = 1;
+  }
+
+  // 鳥居（手前。通り抜けできる）
+  const gateY = sy + h - t * 1.15;
+  const postW = t * 0.16;
+  const left = sx + t * 0.7;
+  const right = sx + w - t * 0.7;
+  ctx.fillStyle = vermDark;
+  ctx.fillRect(left, gateY - t * 0.15, postW, t * 1.15);
+  ctx.fillRect(right - postW, gateY - t * 0.15, postW, t * 1.15);
+  ctx.fillStyle = verm;
+  ctx.fillRect(left, gateY - t * 0.15, postW, t * 1.1);
+  ctx.fillRect(right - postW, gateY - t * 0.15, postW, t * 1.1);
+  // 笠木・貫
+  const barY = gateY - t * 0.22;
+  roundedFill(ctx, left - t * 0.28, barY, right - left + t * 0.56, t * 0.16, t * 0.04, verm);
+  ctx.fillStyle = vermDark;
+  ctx.fillRect(left - t * 0.2, barY + t * 0.16, right - left + t * 0.4, t * 0.08);
+  ctx.fillStyle = vermLight;
+  ctx.fillRect(left - t * 0.12, barY + t * 0.32, right - left + t * 0.24, t * 0.1);
+
+  if (obj.name) drawNameLabel(ctx, obj.name, peakX, peakY - t * 0.3, t);
 }
 
 function drawWindow(ctx, x, y, w, h, t) {

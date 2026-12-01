@@ -29,6 +29,29 @@
       "h": 3,
       "solid": true,
       "roof": "blue"
+    },
+    {
+      "id": "mie-denshi",
+      "type": "office",
+      "name": "三重電子(株)",
+      "x": 115,
+      "y": 95,
+      "anchor": "center",
+      "w": 5,
+      "h": 3,
+      "solid": true
+    },
+    {
+      "id": "shrine",
+      "type": "shrine",
+      "name": "神社",
+      "x": 125,
+      "y": 100,
+      "anchor": "center",
+      "w": 5,
+      "h": 4,
+      "solid": true,
+      "solidFront": 1.4
     }
   ],
   "landmarks": []

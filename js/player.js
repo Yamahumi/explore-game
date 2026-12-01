@@ -1,8 +1,8 @@
 /**
  * プレイヤーの状態・移動・描画（キャンバスで描くかわいいキャラ）。
  */
-import { PLAYER_SPEED, PLAYER_RADIUS } from "./config.js?v=2";
-import { clampPosition } from "./map.js?v=2";
+import { PLAYER_SPEED, PLAYER_RADIUS } from "./config.js?v=3";
+import { clampPosition } from "./map.js?v=3";
 
 const SKIN = "#f3c39a";
 const SKIN_SHADOW = "#e0a878";

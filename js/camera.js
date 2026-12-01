@@ -1,7 +1,7 @@
 /**
  * キャラクターを追うカメラ。ワールド座標（マス）と画面ピクセルの変換。
  */
-import { TARGET_TILE_PX } from "./config.js?v=2";
+import { TARGET_TILE_PX } from "./config.js?v=3";
 
 export function createCamera() {
   return {
@@ -10,13 +10,16 @@ export function createCamera() {
     viewW: 8,
     viewH: 8,
     tilePx: TARGET_TILE_PX,
+    tilePxOverride: null,
+    followX: null,
+    followY: null,
     cssW: 0,
     cssH: 0
   };
 }
 
 export function resizeCamera(cam, cssW, cssH, map) {
-  const tilePx = TARGET_TILE_PX;
+  const tilePx = cam.tilePxOverride || TARGET_TILE_PX;
   cam.tilePx = tilePx;
   cam.cssW = cssW;
   cam.cssH = cssH;
@@ -26,8 +29,10 @@ export function resizeCamera(cam, cssW, cssH, map) {
 }
 
 export function updateCamera(cam, player, map) {
-  cam.x = player.x - cam.viewW / 2;
-  cam.y = player.y - cam.viewH / 2;
+  const fx = cam.followX != null ? cam.followX : player.x;
+  const fy = cam.followY != null ? cam.followY : player.y;
+  cam.x = fx - cam.viewW / 2;
+  cam.y = fy - cam.viewH / 2;
   // 端ではマップの外（フェンスの外側）が少し見えるようにする
   const margin = 0.6;
   const minX = -margin;

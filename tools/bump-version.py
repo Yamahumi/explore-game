@@ -21,6 +21,7 @@ def replace_in_file(path: Path, old: int, new: int) -> bool:
     updated = text
     updated = updated.replace(f"?v={old}", f"?v={new}")
     updated = updated.replace(f"explore-v{old}", f"explore-v{new}")
+    updated = updated.replace(f'id="app-version">v{old}<', f'id="app-version">v{new}<')
     updated = re.sub(
         r"export const VERSION = %d;" % old,
         f"export const VERSION = {new};",

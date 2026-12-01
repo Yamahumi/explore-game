@@ -1,12 +1,12 @@
 /**
  * エントリ。レイアウト・ゲームループ・サービスワーカー登録。
  */
-import { VERSION, ASSET_Q, PLAYER_RADIUS } from "./config.js?v=2";
-import { loadMap, drawMap, clampPosition, toDisplayY, toWorldY, toDisplayPos, getDrawnLabels } from "./map.js?v=2";
-import { createPlayer, updatePlayer, drawPlayer } from "./player.js?v=2";
-import { createInput } from "./input.js?v=2";
-import { createCamera, resizeCamera, updateCamera, worldToScreen } from "./camera.js?v=2";
-import { createHud } from "./hud.js?v=2";
+import { VERSION, ASSET_Q, PLAYER_RADIUS } from "./config.js?v=3";
+import { loadMap, drawMap, clampPosition, toDisplayY, toWorldY, toDisplayPos, getDrawnLabels } from "./map.js?v=3";
+import { createPlayer, updatePlayer, drawPlayer } from "./player.js?v=3";
+import { createInput } from "./input.js?v=3";
+import { createCamera, resizeCamera, updateCamera, worldToScreen } from "./camera.js?v=3";
+import { createHud } from "./hud.js?v=3";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -83,11 +83,19 @@ function registerSW() {
   if (navigator.serviceWorker.controller) {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (swReloading) return;
+      // 同じバージョンで SW の登録 URL が変わっただけ、などでは何度もリロードしない
+      const key = "explore-sw-reloaded";
+      try {
+        if (sessionStorage.getItem(key) === String(VERSION)) return;
+        sessionStorage.setItem(key, String(VERSION));
+      } catch (err) {}
       swReloading = true;
       location.reload();
     });
   }
-  navigator.serviceWorker.register("sw.js" + ASSET_Q, { updateViaCache: "none" }).then((reg) => {
+  // SW の URL はバージョンを付けない。付けると古いページが sw.js?v=旧 を更新し続け、
+  // GitHub Pages / Safari の HTTP キャッシュに旧 SW が残りやすい。
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none", scope: "./" }).then((reg) => {
     const upd = () => { try { reg.update(); } catch (err) {} };
     upd();
     document.addEventListener("visibilitychange", () => {
@@ -154,6 +162,27 @@ function installDebug() {
     getLabels() {
       return getDrawnLabels();
     },
+    setCameraView(opts) {
+      if (!camera || !map) return null;
+      const o = opts || {};
+      if (o.tilePx) camera.tilePxOverride = Number(o.tilePx);
+      else if (o.tilePx === null) camera.tilePxOverride = null;
+      if (o.hudX != null && o.hudY != null) {
+        camera.followX = Number(o.hudX);
+        camera.followY = toWorldY(map, Number(o.hudY));
+      } else if (o.x != null && o.y != null) {
+        camera.followX = Number(o.x);
+        camera.followY = Number(o.y);
+      }
+      if (o.clear) {
+        camera.tilePxOverride = null;
+        camera.followX = null;
+        camera.followY = null;
+      }
+      layout();
+      refreshView();
+      return { x: camera.x, y: camera.y, tilePx: camera.tilePx, viewW: camera.viewW, viewH: camera.viewH };
+    },
     screenOf(worldX, worldY) {
       if (!camera) return null;
       return { x: (worldX - camera.x) * camera.tilePx, y: (worldY - camera.y) * camera.tilePx };
@@ -173,6 +202,8 @@ async function start() {
   camera = createCamera();
   input = createInput(document.getElementById("dpad"));
   hud = createHud();
+  const verEl = document.getElementById("app-version");
+  if (verEl) verEl.textContent = "v" + VERSION;
   installDebug();
   layout();
   updateCamera(camera, player, map);
