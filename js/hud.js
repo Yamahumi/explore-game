@@ -2,7 +2,7 @@
  * ばしょ（座標）と、世界全体を見渡すミニマップ。
  * 表示の Y は上にいくと増える（下端が 0）。内部座標やミニマップの向きはそのまま。
  */
-import { toDisplayY, objectRect, markerStyle } from "./map.js?v=3";
+import { toDisplayY, objectRect, markerStyle } from "./map.js?v=4";
 
 export function createHud() {
   const xEl = document.getElementById("coord-x");
@@ -66,10 +66,19 @@ function drawMinimap(ctx, canvas, player, camera, map) {
     const bw = Math.max(6, r.w * sx);
     const bh = Math.max(5, r.h * sy);
     ctx.fillStyle = pal.wall || "#f0e6d0";
-    if (obj.type === "office") {
+    if (obj.type === "office" || obj.type === "school" || obj.type === "station") {
       ctx.fillRect(bx, by, bw, bh);
       ctx.fillStyle = pal.minimap || pal.main;
       ctx.fillRect(bx, by, bw, Math.max(2, bh * 0.25));
+    } else if (obj.type === "hall") {
+      ctx.fillRect(bx, by + bh * 0.35, bw, bh * 0.65);
+      ctx.fillStyle = pal.minimap || pal.main;
+      ctx.beginPath();
+      ctx.moveTo(bx - 1, by + bh * 0.45);
+      ctx.lineTo(bx + bw / 2, by);
+      ctx.lineTo(bx + bw + 1, by + bh * 0.45);
+      ctx.closePath();
+      ctx.fill();
     } else if (obj.type === "shrine") {
       ctx.fillRect(bx, by + bh * 0.15, bw, bh * 0.85);
       ctx.fillStyle = pal.minimap || pal.main;

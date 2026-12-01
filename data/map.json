@@ -52,6 +52,40 @@
       "h": 4,
       "solid": true,
       "solidFront": 1.4
+    },
+    {
+      "id": "kominkan",
+      "type": "hall",
+      "name": "公民館",
+      "x": 107,
+      "y": 97,
+      "anchor": "bottom-center",
+      "w": 4,
+      "h": 3,
+      "solid": true
+    },
+    {
+      "id": "myojo-school",
+      "type": "school",
+      "name": "明星小学校",
+      "x": 135,
+      "y": 130,
+      "anchor": "center",
+      "w": 10,
+      "h": 5,
+      "solid": true,
+      "solidFront": 1.5
+    },
+    {
+      "id": "myojo-station",
+      "type": "station",
+      "name": "明星駅",
+      "x": 140,
+      "y": 150,
+      "anchor": "center",
+      "w": 6,
+      "h": 3,
+      "solid": true
     }
   ],
   "landmarks": []
