@@ -3,7 +3,10 @@
   "width": 200,
   "height": 200,
   "tileSize": 48,
-  "spawn": { "x": 100, "y": 97.5 },
+  "spawn": {
+    "x": 100,
+    "y": 100.5
+  },
   "ground": "grass",
   "objects": [
     {
@@ -11,7 +14,7 @@
       "type": "house",
       "name": "奥田家",
       "x": 100,
-      "y": 100,
+      "y": 103,
       "anchor": "center",
       "w": 4,
       "h": 3,
@@ -46,7 +49,7 @@
       "type": "shrine",
       "name": "神社",
       "x": 125,
-      "y": 100,
+      "y": 103,
       "anchor": "center",
       "w": 5,
       "h": 4,
@@ -58,7 +61,7 @@
       "type": "hall",
       "name": "公民館",
       "x": 107,
-      "y": 97,
+      "y": 100,
       "anchor": "bottom-center",
       "w": 4,
       "h": 3,

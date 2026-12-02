@@ -1,5 +1,5 @@
 /** バージョン。デプロイのたびにここ・各 ?v=N・sw.js のキャッシュ名をそろえて上げる。 */
-export const VERSION = 4;
+export const VERSION = 5;
 export const ASSET_Q = `?v=${VERSION}`;
 export const CACHE_NAME = `explore-v${VERSION}`;
 

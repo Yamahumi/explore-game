@@ -5,21 +5,21 @@
  * オブジェクトの x,y は標準で中心（anchor: "center"）。
  * 内部の歩行・カメラはワールド座標（Y は下向き）を使う。
  */
-import { ASSET_Q } from "./config.js?v=4";
+import { ASSET_Q } from "./config.js?v=5";
 
 const DEFAULT_MAP = {
   name: "ひろっぱ",
   width: 200,
   height: 200,
   tileSize: 48,
-  spawn: { x: 100, y: 97.5 },
+  spawn: { x: 100, y: 100.5 },
   ground: "grass",
   objects: [
-    { id: "okuda-house", type: "house", name: "奥田家", x: 100, y: 100, anchor: "center", w: 4, h: 3, solid: true, roof: "red" },
+    { id: "okuda-house", type: "house", name: "奥田家", x: 100, y: 103, anchor: "center", w: 4, h: 3, solid: true, roof: "red" },
     { id: "naito-house", type: "house", name: "内藤家", x: 105, y: 95, anchor: "center", w: 4, h: 3, solid: true, roof: "blue" },
     { id: "mie-denshi", type: "office", name: "三重電子(株)", x: 115, y: 95, anchor: "center", w: 5, h: 3, solid: true },
-    { id: "shrine", type: "shrine", name: "神社", x: 125, y: 100, anchor: "center", w: 5, h: 4, solid: true, solidFront: 1.4 },
-    { id: "kominkan", type: "hall", name: "公民館", x: 107, y: 97, anchor: "bottom-center", w: 4, h: 3, solid: true },
+    { id: "shrine", type: "shrine", name: "神社", x: 125, y: 103, anchor: "center", w: 5, h: 4, solid: true, solidFront: 1.4 },
+    { id: "kominkan", type: "hall", name: "公民館", x: 107, y: 100, anchor: "bottom-center", w: 4, h: 3, solid: true },
     { id: "myojo-school", type: "school", name: "明星小学校", x: 135, y: 130, anchor: "center", w: 10, h: 5, solid: true, solidFront: 1.5 },
     { id: "myojo-station", type: "station", name: "明星駅", x: 140, y: 150, anchor: "center", w: 6, h: 3, solid: true }
   ],

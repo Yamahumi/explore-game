@@ -2,7 +2,7 @@
  * ばしょ（座標）と、世界全体を見渡すミニマップ。
  * 表示の Y は上にいくと増える（下端が 0）。内部座標やミニマップの向きはそのまま。
  */
-import { toDisplayY, objectRect, markerStyle } from "./map.js?v=4";
+import { toDisplayY, objectRect, markerStyle } from "./map.js?v=5";
 
 export function createHud() {
   const xEl = document.getElementById("coord-x");

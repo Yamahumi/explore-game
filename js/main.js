@@ -1,12 +1,12 @@
 /**
  * エントリ。レイアウト・ゲームループ・サービスワーカー登録。
  */
-import { VERSION, ASSET_Q, PLAYER_RADIUS } from "./config.js?v=4";
-import { loadMap, drawMap, clampPosition, toDisplayY, toWorldY, toDisplayPos, getDrawnLabels } from "./map.js?v=4";
-import { createPlayer, updatePlayer, drawPlayer } from "./player.js?v=4";
-import { createInput } from "./input.js?v=4";
-import { createCamera, resizeCamera, updateCamera, worldToScreen } from "./camera.js?v=4";
-import { createHud } from "./hud.js?v=4";
+import { VERSION, ASSET_Q, PLAYER_RADIUS } from "./config.js?v=5";
+import { loadMap, drawMap, clampPosition, toDisplayY, toWorldY, toDisplayPos, getDrawnLabels } from "./map.js?v=5";
+import { createPlayer, updatePlayer, drawPlayer } from "./player.js?v=5";
+import { createInput } from "./input.js?v=5";
+import { createCamera, resizeCamera, updateCamera, worldToScreen } from "./camera.js?v=5";
+import { createHud } from "./hud.js?v=5";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d", { alpha: false });
